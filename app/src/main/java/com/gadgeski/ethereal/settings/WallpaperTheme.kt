@@ -304,12 +304,12 @@ enum class WallpaperTheme(
 
     WET_LANE(
         displayName = "Wet Lane",
-        description = "A narrow lane still wet, catching the last sun.",
+        description = "Leaves drift through the last light above a rain-soaked lane.",
         backgroundDrawableRes = R.drawable.bg_wet_lane,
         thumbnailDrawableRes = R.drawable.bg_wet_lane_thumb,
-        glitchIntensity = 0.25f,
+        glitchIntensity = 0f,
         particleDensity = 0.2f,
-        scanlineStrength = 0.03f
+        scanlineStrength = 0f
     ),
 
     SIGNAL_DUSK(
