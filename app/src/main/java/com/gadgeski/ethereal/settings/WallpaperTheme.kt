@@ -124,12 +124,12 @@ enum class WallpaperTheme(
 
     WINDOW_VIGIL(
         displayName = "Window Vigil",
-        description = "The town after dark, seen through a window frame.",
+        description = "Raindrops slide down the glass above a town lit by amber windows.",
         backgroundDrawableRes = R.drawable.bg_window_vigil,
         thumbnailDrawableRes = R.drawable.bg_window_vigil_thumb,
-        glitchIntensity = 0.2f,
+        glitchIntensity = 0f,
         particleDensity = 0.15f,
-        scanlineStrength = 0.02f
+        scanlineStrength = 0f
     ),
 
     LONE_LAMP(

@@ -29,6 +29,11 @@ class EtherealGLRenderer(private val context: Context) {
     private var startTime = 0L
     private var currentTheme = WallpaperTheme.AZURE_SKY
 
+    // Both illustrated scenes use fixed UV coordinates and a 20-second loop.
+    private val windowScene: Boolean
+        get() = currentTheme == WallpaperTheme.INDIGO_GRAIN ||
+            currentTheme == WallpaperTheme.WINDOW_VIGIL
+
     private var scanStartMs = -1L
 
     private var bgProgram = 0
@@ -105,7 +110,7 @@ class EtherealGLRenderer(private val context: Context) {
         val elapsed = elapsedMs / 1000f
 
         // Wrap before float conversion to avoid jitter after hours of uptime.
-        drawBackground(if (currentTheme == WallpaperTheme.INDIGO_GRAIN) (elapsedMs % 20_000L) / 1000f else elapsed)
+        drawBackground(if (windowScene) (elapsedMs % 20_000L) / 1000f else elapsed)
         if (currentTheme.glitchIntensity > 0f || computeScanProgress() >= 0f) drawGlitch(elapsed)
         
         updateParticles()
@@ -117,11 +122,14 @@ class EtherealGLRenderer(private val context: Context) {
         
         release()
 
-        bgProgram = if (theme == WallpaperTheme.INDIGO_GRAIN) {
-            ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.indigo_fragment)
-        } else 0
+        val fragment = when (theme) {
+            WallpaperTheme.INDIGO_GRAIN -> R.raw.indigo_fragment
+            WallpaperTheme.WINDOW_VIGIL -> R.raw.window_vigil_fragment
+            else -> R.raw.bg_fragment
+        }
+        bgProgram = ShaderHelper.buildProgram(context, R.raw.bg_vertex, fragment)
         // Keep the original background path as a fallback for incompatible GPUs.
-        if (bgProgram == 0) {
+        if (bgProgram == 0 && windowScene) {
             bgProgram = ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.bg_fragment)
         }
         glitchProgram = ShaderHelper.buildProgram(context, R.raw.glitch_vertex, R.raw.glitch_fragment)
@@ -158,9 +166,8 @@ class EtherealGLRenderer(private val context: Context) {
         GLES20.glEnableVertexAttribArray(texLoc)
         GLES20.glVertexAttribPointer(texLoc, 2, GLES20.GL_FLOAT, false, 0, texCoordBuffer)
 
-        val indigo = currentTheme == WallpaperTheme.INDIGO_GRAIN
         GLES20.glUniform1f(timeLoc, time)
-        GLES20.glUniform1f(xOffsetLoc, if (indigo) 0f else xOffset)
+        GLES20.glUniform1f(xOffsetLoc, if (windowScene) 0f else xOffset)
         GLES20.glUniform1f(glitchLoc, currentTheme.glitchIntensity)
         GLES20.glUniform1f(scanlineLoc, currentTheme.scanlineStrength)
 
@@ -262,7 +269,7 @@ class EtherealGLRenderer(private val context: Context) {
         }
 
         val spawnChance = 0.05f + currentTheme.particleDensity * 0.15f
-        if (currentTheme != WallpaperTheme.INDIGO_GRAIN &&
+        if (!windowScene &&
             particles.size < maxParticles && Random.nextFloat() < spawnChance) {
             spawnAmbientParticle()
         }
