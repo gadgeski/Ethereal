@@ -9,7 +9,6 @@ import android.view.SurfaceView
 import com.gadgeski.ethereal.opengl.EglHelper
 import com.gadgeski.ethereal.renderer.EtherealGLRenderer
 import com.gadgeski.ethereal.settings.WallpaperTheme
-import java.util.concurrent.atomic.AtomicReference
 
 /** One EGL session per surface. Only the render thread touches GL resources. */
 internal class LivePreview(context: Context, initial: WallpaperTheme, val ready: (Boolean) -> Unit) :
@@ -18,14 +17,13 @@ internal class LivePreview(context: Context, initial: WallpaperTheme, val ready:
     @Volatile var theme = initial
     @Volatile private var size = 0 to 0
     @Volatile private var worker: Thread? = null
-    private val tap = AtomicReference<Pair<Float, Float>?>(null)
+    private val renderer = EtherealGLRenderer(context.applicationContext)
+    val ripples get() = renderer.ripples
 
     init {
         holder.setFormat(PixelFormat.RGBA_8888)
         holder.addCallback(this)
     }
-
-    fun ignite(x: Float, y: Float) { tap.set(x to y) }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         ready(false)
@@ -48,7 +46,6 @@ internal class LivePreview(context: Context, initial: WallpaperTheme, val ready:
     private fun drawLoop(holder: SurfaceHolder) {
         val thread = Thread.currentThread()
         val egl = EglHelper()
-        val renderer = EtherealGLRenderer(context.applicationContext)
         var loaded: WallpaperTheme? = null
         var dimensions = 0 to 0
         var first = true
@@ -67,7 +64,6 @@ internal class LivePreview(context: Context, initial: WallpaperTheme, val ready:
                     renderer.onSurfaceChanged(null, frame.first, frame.second)
                     dimensions = frame
                 }
-                tap.getAndSet(null)?.let { renderer.ignite(it.first, it.second) }
                 renderer.onDrawFrame(null)
                 if (!egl.swapBuffers()) break
                 if (first) {

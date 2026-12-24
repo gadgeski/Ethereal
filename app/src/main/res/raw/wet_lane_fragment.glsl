@@ -32,8 +32,11 @@ vec3 drift(vec3 scene, vec2 uv, vec2 start, float age, float seed, float size) {
     return mix(scene, leaf, cover * 0.93);
 }
 
+#include "ripple.glsl"
+
 void main() {
-    vec2 uv = vTexCoord;
+    vec3 ripple = refractTouch(vTexCoord);
+    vec2 uv = ripple.xy;
     vec2 sampleUV = uv;
     float phase = uTime * 0.314159265;
     // Pin the power lines and lamp. Let only the outermost leaves catch the wind.
@@ -58,5 +61,5 @@ void main() {
         color = drift(color, uv, vec2(0.580, 0.224), fract(0.10 * uTime + 0.06), 2.3, 0.013);
         color = drift(color, uv, vec2(0.367, 0.279), fract(0.15 * uTime + 0.92), 4.1, 0.010);
     }
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(rippleLight(color, ripple.z), 1.0);
 }

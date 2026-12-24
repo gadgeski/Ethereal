@@ -3,6 +3,7 @@ package com.gadgeski.ethereal.renderer
 import android.content.Context
 import android.opengl.GLES20
 import android.view.MotionEvent
+import android.os.SystemClock
 import com.gadgeski.ethereal.R
 import com.gadgeski.ethereal.opengl.ShaderHelper
 import com.gadgeski.ethereal.opengl.TextureHelper
@@ -18,9 +19,10 @@ class EtherealGLRenderer(private val context: Context) {
     private var screenWidth = 0
     private var screenHeight = 0
 
-    private var touchX = 0f
-    private var touchY = 0f
-    private var isTouching = false
+    internal val ripples = RippleField()
+    private var waveCountLoc = -1
+    private var wavesLoc = -1
+    private var aspectLoc = -1
 
     private var gravityX = 0f
     private var gravityY = 0f
@@ -96,6 +98,7 @@ class EtherealGLRenderer(private val context: Context) {
     @Suppress("UNUSED_PARAMETER")
     fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         GLES20.glViewport(0, 0, width, height)
+        if (width != screenWidth || height != screenHeight) ripples.clear()
         screenWidth = width
         screenHeight = height
     }
@@ -132,6 +135,11 @@ class EtherealGLRenderer(private val context: Context) {
         if (bgProgram == 0 && hasSceneShader) {
             bgProgram = ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.bg_fragment)
         }
+        if (bgProgram != 0) {
+            waveCountLoc = GLES20.glGetUniformLocation(bgProgram, "uWaveCount")
+            wavesLoc = GLES20.glGetUniformLocation(bgProgram, "uWaves[0]")
+            aspectLoc = GLES20.glGetUniformLocation(bgProgram, "uAspect")
+        }
         glitchProgram = ShaderHelper.buildProgram(context, R.raw.glitch_vertex, R.raw.glitch_fragment)
         particleProgram = ShaderHelper.buildProgram(context, R.raw.particle_vertex, R.raw.particle_fragment)
 
@@ -167,7 +175,15 @@ class EtherealGLRenderer(private val context: Context) {
         GLES20.glVertexAttribPointer(texLoc, 2, GLES20.GL_FLOAT, false, 0, texCoordBuffer)
 
         GLES20.glUniform1f(timeLoc, time)
-        GLES20.glUniform1f(xOffsetLoc, if (hasSceneShader) 0f else xOffset)
+        val offset = if (hasSceneShader) 0f else xOffset
+        GLES20.glUniform1f(xOffsetLoc, offset)
+        val count = ripples.sample(SystemClock.uptimeMillis(), screenWidth, screenHeight, offset)
+        GLES20.glUniform1i(waveCountLoc, count)
+        if (count > 0) {
+            val shortEdge = minOf(screenWidth, screenHeight).toFloat()
+            GLES20.glUniform2f(aspectLoc, screenWidth / shortEdge, screenHeight / shortEdge)
+            GLES20.glUniform4fv(wavesLoc, count, ripples.uniforms, 0)
+        }
         GLES20.glUniform1f(glitchLoc, currentTheme.glitchIntensity)
         GLES20.glUniform1f(scanlineLoc, currentTheme.scanlineStrength)
 
@@ -190,9 +206,6 @@ class EtherealGLRenderer(private val context: Context) {
         val posLoc = GLES20.glGetAttribLocation(glitchProgram, "aPosition")
         val texLoc = GLES20.glGetAttribLocation(glitchProgram, "aTexCoord")
         val timeLoc = GLES20.glGetUniformLocation(glitchProgram, "uTime")
-        val touchXLoc = GLES20.glGetUniformLocation(glitchProgram, "uTouchX")
-        val touchYLoc = GLES20.glGetUniformLocation(glitchProgram, "uTouchY")
-        val isTouchingLoc = GLES20.glGetUniformLocation(glitchProgram, "uIsTouching")
         val glitchLoc = GLES20.glGetUniformLocation(glitchProgram, "uGlitchIntensity")
         val scanLoc = GLES20.glGetUniformLocation(glitchProgram, "uScanProgress")
 
@@ -205,11 +218,6 @@ class EtherealGLRenderer(private val context: Context) {
         GLES20.glVertexAttribPointer(texLoc, 2, GLES20.GL_FLOAT, false, 0, texCoordBuffer)
 
         GLES20.glUniform1f(timeLoc, time)
-        val sW = if (screenWidth > 0) screenWidth.toFloat() else 1f
-        val sH = if (screenHeight > 0) screenHeight.toFloat() else 1f
-        GLES20.glUniform1f(touchXLoc, touchX / sW)
-        GLES20.glUniform1f(touchYLoc, touchY / sH)
-        GLES20.glUniform1f(isTouchingLoc, if (isTouching) 1f else 0f)
         GLES20.glUniform1f(glitchLoc, currentTheme.glitchIntensity)
         GLES20.glUniform1f(scanLoc, computeScanProgress())
 
@@ -230,28 +238,6 @@ class EtherealGLRenderer(private val context: Context) {
     }
 
     // -- Particles logic --
-    fun ignite(screenX: Float, screenY: Float) {
-        if (screenWidth <= 0 || screenHeight <= 0) return
-        val count = (Random.nextInt(5, 12) * currentTheme.particleDensity).toInt().coerceAtLeast(1)
-        repeat(count) {
-            if (particles.size >= maxParticles) return@repeat
-            val angle = Random.nextFloat() * Math.PI.toFloat() * 2f
-            val speed = Random.nextFloat() * 0.01f + 0.002f
-            particles.add(
-                GlitchParticle(
-                    x = screenX / screenWidth * 2f - 1f,
-                    y = -(screenY / screenHeight * 2f - 1f),
-                    vx = kotlin.math.cos(angle) * speed,
-                    vy = kotlin.math.sin(angle) * speed,
-                    life = 1f,
-                    maxLife = 1f,
-                    size = Random.nextFloat() * 8f + 4f,
-                    colorIndex = Random.nextInt(3)
-                )
-            )
-        }
-    }
-
     private fun updateParticles() {
         if (screenWidth <= 0 || screenHeight <= 0) return
         val gx = gravityX * 0.0003f
@@ -350,19 +336,17 @@ class EtherealGLRenderer(private val context: Context) {
     }
 
     fun onTouchEvent(event: MotionEvent) {
-        val x = event.x
-        val y = event.y
-
+        val index = event.actionIndex
+        fun emit(i: Int, down: Boolean) {
+            ripples.touch(event.getPointerId(i).toLong(), event.getX(i), event.getY(i),
+                event.eventTime, down, minOf(screenWidth, screenHeight))
+        }
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                touchX = x
-                touchY = y
-                isTouching = true
-                ignite(x, y)
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                isTouching = false
-            }
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> emit(index, true)
+            MotionEvent.ACTION_MOVE -> for (i in 0 until event.pointerCount) emit(i, false)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
+                ripples.end(event.getPointerId(index).toLong())
+            MotionEvent.ACTION_CANCEL -> ripples.clear()
         }
     }
 
@@ -372,6 +356,7 @@ class EtherealGLRenderer(private val context: Context) {
     }
 
     fun release() {
+        ripples.clear()
         TextureHelper.deleteTexture(bgTextureId)
         bgTextureId = 0
         if (bgProgram != 0) { GLES20.glDeleteProgram(bgProgram); bgProgram = 0 }

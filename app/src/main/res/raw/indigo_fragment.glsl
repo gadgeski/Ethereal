@@ -25,8 +25,11 @@ float rain(vec2 uv, float lanes, float speed) {
     return line * inside(y, 0.0, 0.08 + seed * 0.1, 0.036) * (0.5 + seed);
 }
 
+#include "ripple.glsl"
+
 void main() {
-    vec2 uv = vTexCoord;
+    vec3 ripple = refractTouch(vTexCoord);
+    vec2 uv = ripple.xy;
     float phase = uTime * 0.314159265;
     float panes = inside(uv.y, 0.239, 0.372, 0.004)
                 + inside(uv.y, 0.388, 0.714, 0.004);
@@ -61,5 +64,5 @@ void main() {
         color += mist * vec3(0.135, 0.15, 0.19);
     }
     color -= uScanlineStrength * (0.5 + 0.5 * sin(uv.y * 800.0));
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(rippleLight(color, ripple.z), 1.0);
 }

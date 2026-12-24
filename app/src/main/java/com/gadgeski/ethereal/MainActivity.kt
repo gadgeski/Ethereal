@@ -12,7 +12,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -133,7 +134,33 @@ private fun WallpaperHome(
     val shelf = shelves.first { theme in it.themes }
     BackHandler(!controls) { controls = true }
 
-    Box(Modifier.fillMaxSize().background(night)) {
+    Box(Modifier.fillMaxSize().background(night).pointerInput(Unit) {
+        // Observe background gestures after child controls have handled input.
+        awaitEachGesture {
+            val first = awaitFirstDown(requireUnconsumed = false)
+            if (first.isConsumed) return@awaitEachGesture
+            val field = preview?.ripples
+            val edge = minOf(size.width, size.height)
+            field?.touch(first.id.value, first.position.x, first.position.y,
+                first.uptimeMillis, true, edge)
+            var tap = true
+            do {
+                val event = awaitPointerEvent()
+                for (change in event.changes) {
+                    if (change.isConsumed || change.id != first.id ||
+                        (change.position - first.position).getDistance() > viewConfiguration.touchSlop
+                    ) tap = false
+                    if (!change.pressed) {
+                        field?.end(change.id.value)
+                    } else if (!change.previousPressed || change.position != change.previousPosition) {
+                        field?.touch(change.id.value, change.position.x, change.position.y,
+                            change.uptimeMillis, !change.previousPressed, edge)
+                    }
+                }
+            } while (event.changes.any { it.pressed })
+            if (tap) controls = !controls
+        }
+    }) {
         if (foreground) {
             AndroidView(factory = { context ->
                 LivePreview(context, theme) { ready = it }.also { preview = it }
@@ -144,12 +171,7 @@ private fun WallpaperHome(
             Image(painterResource(theme.thumbnailDrawableRes), null, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop)
         }
-        Box(Modifier.matchParentSize().pointerInput(Unit) {
-            detectTapGestures { point ->
-                preview?.ignite(point.x, point.y)
-                controls = !controls
-            }
-        }.semantics {
+        Box(Modifier.matchParentSize().semantics {
             onClick(if (controls) "Hide controls" else "Show controls") {
                 controls = !controls
                 true
@@ -231,8 +253,8 @@ private fun HomeHelp(close: () -> Unit) {
                 Text(if (ja) "壁紙を楽しむ" else "Live preview", Modifier.weight(1f), fontSize = 22.sp)
                 TextButton(onClick = { ja = !ja }) { Text(if (ja) "English" else "日本語", color = accent) }
             }
-            Text(if (ja) "背景をタップして操作ボタンを隠します。もう一度タップすると戻ります。"
-                else "Tap the background to hide the controls. Tap again to bring them back.")
+            Text(if (ja) "背景をタップすると操作ボタンの表示が切り替わります。指でなぞると小さな波紋が続きます。"
+                else "Tap the background to hide or show controls. Drag to leave a trail of ripples.")
             Text(if (ja) "左右のボタンで前後の壁紙に移動します。中央のボタンはランダムに1枚選びます。手動で変更すると Daily shuffle はオフになります。"
                 else "Skip to the previous or next theme, or use the middle button for a random pick. Manual changes turn off Daily shuffle.")
             Text(if (ja) "Browse Themes で一覧を開きます。初回は Set Wallpaper から端末の設定を完了してください。設定後の変更はすぐに反映されます。"

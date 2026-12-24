@@ -3,6 +3,7 @@ package com.gadgeski.ethereal.opengl
 import android.content.Context
 import android.opengl.GLES20
 import android.util.Log
+import com.gadgeski.ethereal.R
 
 /**
  * GLSLシェーダーのコンパイルとプログラムのリンクを行うユーティリティ。
@@ -89,7 +90,12 @@ object ShaderHelper {
         fragmentShaderResId: Int
     ): Int {
         val vertSrc = loadShaderSource(context, vertexShaderResId)
-        val fragSrc = loadShaderSource(context, fragmentShaderResId)
+        val source = loadShaderSource(context, fragmentShaderResId)
+        // GLSL ES 1.00 has no native include directive.
+        val include = "#include \"ripple.glsl\""
+        val fragSrc = if (include in source) {
+            source.replace(include, loadShaderSource(context, R.raw.ripple))
+        } else source
 
         val vertId = compileShader(GLES20.GL_VERTEX_SHADER, vertSrc)
         if (vertId == 0) return 0

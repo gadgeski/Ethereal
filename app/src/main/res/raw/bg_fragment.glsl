@@ -9,8 +9,11 @@ float rand(vec2 co) {
     return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+#include "ripple.glsl"
+
 void main() {
-    vec2 uv = vTexCoord;
+    vec3 ripple = refractTouch(vTexCoord);
+    vec2 uv = ripple.xy;
 
     // スキャンライン
     float sl = sin(uv.y * 800.0) * 0.5 + 0.5;
@@ -31,5 +34,5 @@ void main() {
     float b = texture2D(uTexture, vec2(uv.x - shift, uv.y)).b;
 
     vec4 color = vec4(r + scanline, g + scanline, b + scanline, 1.0);
-    gl_FragColor = color;
+    gl_FragColor = vec4(rippleLight(color.rgb, ripple.z), 1.0);
 }

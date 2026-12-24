@@ -1,9 +1,6 @@
 precision mediump float;
 varying vec2 vTexCoord;
 uniform float uTime;
-uniform float uTouchX;
-uniform float uTouchY;
-uniform float uIsTouching;
 uniform float uGlitchIntensity;
 uniform float uScanProgress;
 
@@ -22,23 +19,12 @@ void main() {
     ));
     float block = step(0.85, blockNoise) * 0.15 * uGlitchIntensity;
 
-    // タッチ時の波紋グリッチ
-    float touchEffect = 0.0;
-    if (uIsTouching > 0.5) {
-        float dx = uv.x - uTouchX;
-        float dy = uv.y - uTouchY;
-        float dist = sqrt(dx * dx + dy * dy);
-        touchEffect = sin(dist * 40.0 - uTime * 10.0) * 0.05
-            * uGlitchIntensity
-            * (1.0 - smoothstep(0.0, 0.3, dist));
-    }
-
     // 水平ラインのズレ
     float lineGlitch = trigger * step(0.9,
         rand(vec2(floor(uv.y * 40.0), floor(uTime * 4.0)))
     ) * 0.04 * uGlitchIntensity;
 
-    float glitchAlpha = clamp(block + abs(touchEffect) + lineGlitch, 0.0, 0.3);
+    float glitchAlpha = clamp(block + lineGlitch, 0.0, 0.3);
 
     // グリッチカラー: シアン・マゼンタ・ホワイト
     float colorSeed = rand(vec2(floor(uTime * 3.0), floor(uv.y * 20.0)));

@@ -40,8 +40,11 @@ vec3 bead(vec2 uv, vec2 grid, float radius, float travel) {
     return life * vec3(-p * lens * r * vec2(2.4, 1.1), light);
 }
 
+#include "ripple.glsl"
+
 void main() {
-    vec2 uv = vTexCoord;
+    vec3 ripple = refractTouch(vTexCoord);
+    vec2 uv = ripple.xy;
     // Exclude the flat top margin, jamb, sloping sash, latch and sill.
     float rail = uv.y + 0.046 * uv.x;
     float edge = min(uv.x - 0.088, min(uv.y - 0.133, 0.851 + 0.112 * uv.x - uv.y));
@@ -55,5 +58,6 @@ void main() {
               + 0.64 * bead(uv + vec2(0.131, 0.057), vec2(12.0, 8.0), 0.006, 0.16);
     }
     vec3 color = texture2D(uTexture, uv + pane * drops.xy).rgb;
-    gl_FragColor = vec4(color + pane * drops.z * vec3(0.78, 0.90, 1.0), 1.0);
+    color += pane * drops.z * vec3(0.78, 0.90, 1.0);
+    gl_FragColor = vec4(rippleLight(color, ripple.z), 1.0);
 }
