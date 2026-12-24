@@ -39,13 +39,13 @@ internal class Shelf(val title: String, val icon: Int, vararg entries: Wallpaper
 internal val shelves = buildList<Shelf> {
     add(Shelf("Golden Hour", eth_sunset, COASTAL_DUSK, SIGNAL_DUSK, PORCH_SUNSET,
         GOLDEN_FIELD, HARBOR_WINDOW, WET_LANE, LIGHT_LEAK))
-    add(Shelf("Blue Hour", eth_cloudrain, RAINY_WINDOW, SEASIDE_SHELTER,
+    add(Shelf("Blue Hour", eth_cloudrain, INDIGO_GRAIN, RAINY_WINDOW, SEASIDE_SHELTER,
         CHILL_AQUARIUM, AZURE_SKY, CONDENSATION, AFTER_RAIN))
     add(Shelf("After Dark", eth_moon, LONE_LAMP, LAST_TRAIN, DISTANT_LIGHTS,
         FOG_VALLEY, WINDOW_VIGIL, BALCONY_NIGHT, HILLSIDE_VIEW, QUIET_STREET))
     add(Shelf("City Scenes", eth_building2, CROSSROAD_DUSK, STATION_BELOW,
         CANYON_SKY, TATAMI_ROOM, BLURRED_CANYON, DECAY_ALLEY))
-    add(Shelf("Abstract", eth_waves, MINT_WAVE, HALFTONE_CURVE, INDIGO_GRAIN,
+    add(Shelf("Abstract", eth_waves, MINT_WAVE, HALFTONE_CURVE,
         COBALT_PAINT, MONO_FRACTURE, AZURE_FRACTURE))
     val remaining = WallpaperTheme.entries - flatMap { it.themes }.toSet()
     if (remaining.isNotEmpty()) add(Shelf("More", eth_waves, *remaining.toTypedArray()))

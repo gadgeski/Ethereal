@@ -44,12 +44,12 @@ enum class WallpaperTheme(
 
     INDIGO_GRAIN(
         displayName = "Indigo Grain",
-        description = "Organic wood grain flowing in deep indigo.",
+        description = "Rain beyond an indigo window, steam rising from a cup.",
         backgroundDrawableRes = R.drawable.bg_indigo_grain,
         thumbnailDrawableRes = R.drawable.bg_indigo_grain_thumb,
-        glitchIntensity = 0.5f,
-        particleDensity = 0.4f,
-        scanlineStrength = 0.05f
+        glitchIntensity = 0.0f,
+        particleDensity = 0.2f,
+        scanlineStrength = 0.006f
     ),
 
     COBALT_PAINT(

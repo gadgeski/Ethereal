@@ -101,10 +101,12 @@ class EtherealGLRenderer(private val context: Context) {
     fun onDrawFrame(gl: GL10?) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 
-        val elapsed = (System.currentTimeMillis() - startTime) / 1000f
+        val elapsedMs = System.currentTimeMillis() - startTime
+        val elapsed = elapsedMs / 1000f
 
-        drawBackground(elapsed)
-        drawGlitch(elapsed)
+        // Wrap before float conversion to avoid jitter after hours of uptime.
+        drawBackground(if (currentTheme == WallpaperTheme.INDIGO_GRAIN) (elapsedMs % 20_000L) / 1000f else elapsed)
+        if (currentTheme.glitchIntensity > 0f || computeScanProgress() >= 0f) drawGlitch(elapsed)
         
         updateParticles()
         drawParticles(elapsed)
@@ -115,7 +117,13 @@ class EtherealGLRenderer(private val context: Context) {
         
         release()
 
-        bgProgram = ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.bg_fragment)
+        bgProgram = if (theme == WallpaperTheme.INDIGO_GRAIN) {
+            ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.indigo_fragment)
+        } else 0
+        // Keep the original background path as a fallback for incompatible GPUs.
+        if (bgProgram == 0) {
+            bgProgram = ShaderHelper.buildProgram(context, R.raw.bg_vertex, R.raw.bg_fragment)
+        }
         glitchProgram = ShaderHelper.buildProgram(context, R.raw.glitch_vertex, R.raw.glitch_fragment)
         particleProgram = ShaderHelper.buildProgram(context, R.raw.particle_vertex, R.raw.particle_fragment)
 
@@ -150,8 +158,9 @@ class EtherealGLRenderer(private val context: Context) {
         GLES20.glEnableVertexAttribArray(texLoc)
         GLES20.glVertexAttribPointer(texLoc, 2, GLES20.GL_FLOAT, false, 0, texCoordBuffer)
 
+        val indigo = currentTheme == WallpaperTheme.INDIGO_GRAIN
         GLES20.glUniform1f(timeLoc, time)
-        GLES20.glUniform1f(xOffsetLoc, xOffset)
+        GLES20.glUniform1f(xOffsetLoc, if (indigo) 0f else xOffset)
         GLES20.glUniform1f(glitchLoc, currentTheme.glitchIntensity)
         GLES20.glUniform1f(scanlineLoc, currentTheme.scanlineStrength)
 
@@ -253,7 +262,8 @@ class EtherealGLRenderer(private val context: Context) {
         }
 
         val spawnChance = 0.05f + currentTheme.particleDensity * 0.15f
-        if (particles.size < maxParticles && Random.nextFloat() < spawnChance) {
+        if (currentTheme != WallpaperTheme.INDIGO_GRAIN &&
+            particles.size < maxParticles && Random.nextFloat() < spawnChance) {
             spawnAmbientParticle()
         }
     }
