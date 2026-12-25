@@ -15,6 +15,8 @@ Ethereal/
 │       │                   └── ExampleInstrumentedTest.kt
 │       ├── main
 │       │   ├── AndroidManifest.xml
+│       │   ├── assets
+│       │   │   └── lucide-license.txt
 │       │   ├── ic_launcher-playstore.png
 │       │   ├── java
 │       │   │   └── com
@@ -22,15 +24,18 @@ Ethereal/
 │       │   │           └── ethereal
 │       │   │               ├── EtherealApp.kt
 │       │   │               ├── EtherealWallpaperService.kt
+│       │   │               ├── LivePreview.kt
 │       │   │               ├── MainActivity.kt
 │       │   │               ├── opengl
 │       │   │               │   ├── EglHelper.kt
 │       │   │               │   ├── ShaderHelper.kt
 │       │   │               │   └── TextureHelper.kt
 │       │   │               ├── renderer
-│       │   │               │   └── EtherealGLRenderer.kt
+│       │   │               │   ├── EtherealGLRenderer.kt
+│       │   │               │   └── RippleField.kt
 │       │   │               ├── settings
 │       │   │               │   ├── SettingsActivity.kt
+│       │   │               │   ├── ThemeGallery.kt
 │       │   │               │   └── WallpaperTheme.kt
 │       │   │               └── ui
 │       │   │                   └── theme
@@ -105,6 +110,23 @@ Ethereal/
 │       │       │   ├── bg_wet_lane_thumb.webp
 │       │       │   ├── bg_window_vigil.webp
 │       │       │   ├── bg_window_vigil_thumb.webp
+│       │       │   ├── eth_arrowleft.xml
+│       │       │   ├── eth_arrowleftright.xml
+│       │       │   ├── eth_audiolines.xml
+│       │       │   ├── eth_building2.xml
+│       │       │   ├── eth_check.xml
+│       │       │   ├── eth_chevronright.xml
+│       │       │   ├── eth_circlehelp.xml
+│       │       │   ├── eth_cloudrain.xml
+│       │       │   ├── eth_hand.xml
+│       │       │   ├── eth_moon.xml
+│       │       │   ├── eth_search.xml
+│       │       │   ├── eth_shuffle.xml
+│       │       │   ├── eth_skipback.xml
+│       │       │   ├── eth_skipforward.xml
+│       │       │   ├── eth_sunset.xml
+│       │       │   ├── eth_waves.xml
+│       │       │   ├── eth_x.xml
 │       │       │   ├── ic_launcher_background.xml
 │       │       │   └── ic_launcher_foreground.xml
 │       │       ├── mipmap-anydpi
@@ -141,8 +163,13 @@ Ethereal/
 │       │       │   ├── bg_vertex.glsl
 │       │       │   ├── glitch_fragment.glsl
 │       │       │   ├── glitch_vertex.glsl
+│       │       │   ├── halftone_curve_fragment.glsl
+│       │       │   ├── indigo_fragment.glsl
 │       │       │   ├── particle_fragment.glsl
-│       │       │   └── particle_vertex.glsl
+│       │       │   ├── particle_vertex.glsl
+│       │       │   ├── ripple.glsl
+│       │       │   ├── wet_lane_fragment.glsl
+│       │       │   └── window_vigil_fragment.glsl
 │       │       ├── values
 │       │       │   ├── colors.xml
 │       │       │   ├── strings.xml
@@ -156,7 +183,10 @@ Ethereal/
 │               └── com
 │                   └── gadgeski
 │                       └── ethereal
-│                           └── ExampleUnitTest.kt
+│                           ├── ExampleUnitTest.kt
+│                           ├── ThemeNavigationTest.kt
+│                           └── renderer
+│                               └── RippleFieldTest.kt
 ├── build.gradle.kts
 ├── gradle
 │   ├── libs.versions.toml
@@ -169,5 +199,5 @@ Ethereal/
 ├── local.properties
 └── settings.gradle.kts
 
-37 directories, 132 files
+39 directories, 160 files
 ```
