@@ -168,6 +168,7 @@ Ethereal/
 │       │       │   ├── particle_fragment.glsl
 │       │       │   ├── particle_vertex.glsl
 │       │       │   ├── ripple.glsl
+│       │       │   ├── tatami_room_fragment.glsl
 │       │       │   ├── wet_lane_fragment.glsl
 │       │       │   └── window_vigil_fragment.glsl
 │       │       ├── values
@@ -199,5 +200,5 @@ Ethereal/
 ├── local.properties
 └── settings.gradle.kts
 
-39 directories, 160 files
+39 directories, 161 files
 ```

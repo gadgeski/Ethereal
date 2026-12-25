@@ -127,6 +127,7 @@ class EtherealGLRenderer(private val context: Context) {
             WallpaperTheme.INDIGO_GRAIN -> R.raw.indigo_fragment
             WallpaperTheme.WINDOW_VIGIL -> R.raw.window_vigil_fragment
             WallpaperTheme.HALFTONE_CURVE -> R.raw.halftone_curve_fragment
+            WallpaperTheme.TATAMI_ROOM -> R.raw.tatami_room_fragment
             WallpaperTheme.WET_LANE -> R.raw.wet_lane_fragment
             else -> R.raw.bg_fragment
         }

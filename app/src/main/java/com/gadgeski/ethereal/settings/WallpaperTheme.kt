@@ -244,12 +244,12 @@ enum class WallpaperTheme(
 
     TATAMI_ROOM(
         displayName = "Tatami Room",
-        description = "Afternoon light through shoji, a table set for tea.",
+        description = "Steam curls from a teapot as golden light filters through shoji.",
         backgroundDrawableRes = R.drawable.bg_tatami_room,
         thumbnailDrawableRes = R.drawable.bg_tatami_room_thumb,
-        glitchIntensity = 0.2f,
-        particleDensity = 0.15f,
-        scanlineStrength = 0.02f
+        glitchIntensity = 0f,
+        particleDensity = 0f,
+        scanlineStrength = 0f
     ),
 
     SEASIDE_SHELTER(
