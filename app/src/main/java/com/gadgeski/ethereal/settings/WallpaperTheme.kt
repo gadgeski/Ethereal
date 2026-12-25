@@ -64,12 +64,12 @@ enum class WallpaperTheme(
 
     HALFTONE_CURVE(
         displayName = "Halftone Curve",
-        description = "Vivid halftone dots sweeping through blue curves.",
+        description = "Cyan halftone ribbons drift past a lamplit street.",
         backgroundDrawableRes = R.drawable.bg_halftone_curve,
         thumbnailDrawableRes = R.drawable.bg_halftone_curve_thumb,
-        glitchIntensity = 0.75f,
-        particleDensity = 0.5f,
-        scanlineStrength = 0.06f
+        glitchIntensity = 0f,
+        particleDensity = 0f,
+        scanlineStrength = 0f
     ),
 
     MINT_WAVE(
