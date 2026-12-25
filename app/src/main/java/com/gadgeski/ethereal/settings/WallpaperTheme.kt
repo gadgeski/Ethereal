@@ -343,6 +343,15 @@ enum class WallpaperTheme(
     );
 
     companion object {
+        fun search(query: String): List<WallpaperTheme> {
+            val keyword = query.trim()
+            if (keyword.isEmpty()) return entries
+            return entries.filter {
+                it.displayName.contains(keyword, ignoreCase = true) ||
+                    it.description.contains(keyword, ignoreCase = true)
+            }
+        }
+
         fun fromName(name: String?): WallpaperTheme {
             return entries.firstOrNull { it.name == name } ?: AZURE_SKY
         }

@@ -151,9 +151,11 @@ internal fun ThemeGallery(selected: WallpaperTheme, shuffle: Boolean,
                         }
                     }
                 } else {
-                    val results = if (search) WallpaperTheme.entries.filter {
-                        it.displayName.contains(query.trim(), ignoreCase = true)
-                    } else shelves.first { it.title == category }.themes
+                    val results = if (search) {
+                        WallpaperTheme.search(query)
+                    } else {
+                        shelves.first { it.title == category }.themes
+                    }
                     if (results.isEmpty()) Text("No matching themes", Modifier.align(Alignment.Center))
                     key(query, category) {
                         LazyVerticalGrid(GridCells.Adaptive(98.dp), contentPadding = PaddingValues(12.dp),
@@ -201,8 +203,8 @@ private fun Guide(close: () -> Unit) {
             }
             Tip(eth_arrowleftright, if (ja) "左右にスワイプして壁紙を見比べます。上下にスクロールすると別のカテゴリに移れます。"
                 else "Swipe across a row to browse. Scroll down for more categories.")
-            Tip(eth_search, if (ja) "「See all」でカテゴリの全画像を表示します。虫眼鏡から壁紙名で検索できます。"
-                else "Tap See all for the full category, or search by wallpaper name.")
+            Tip(eth_search, if (ja) "「See all」でカテゴリの全画像を表示します。虫眼鏡から壁紙名や説明文を英語で検索できます。"
+                else "Tap See all for the full category, or search by wallpaper name or description.")
             Tip(eth_hand, if (ja) "タップすると選択され、チェックが付きます。「Done」で設定を閉じます。初回は「Set Wallpaper」からライブ壁紙を設定してください。"
                 else "Tap to select a theme. Done closes settings. Use Set Wallpaper to activate the live wallpaper the first time.")
             Tip(eth_shuffle, if (ja) "毎日壁紙を変えるには「Daily shuffle」をオンにします。別の壁紙を選ぶとオフになります。"
